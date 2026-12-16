@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -29,3 +29,16 @@ def criar(tarefa: TarefaIn):
     _tarefas[_proximo_id] = nova
     _proximo_id += 1
     return nova
+
+
+@app.get("/tarefas")
+def listar():
+    return list(_tarefas.values())
+
+
+@app.get("/tarefas/{id}")
+def obter(id: int):
+    tarefa = _tarefas.get(id)
+    if tarefa is None:
+        raise HTTPException(status_code=404, detail="Tarefa nao encontrada")
+    return tarefa
